@@ -11,4 +11,6 @@ module "cognito_app" {
   public_oauth_client = true
   callback_urls       = ["https://${local.frontend_hostname}/"]
   logout_urls         = ["https://${local.frontend_hostname}/"]
+  # The Android widget signs in with a password against this client.
+  keep_password_auth = true
 }
