@@ -5,9 +5,10 @@ module "frontend" {
   site_directory = "${path.module}/../../frontend/dist"
 
   runtime_config = {
-    apiBaseUrl        = "https://${local.api_hostname}"
-    cognitoUserPoolId = module.ctx.cognito_user_pool_id
-    cognitoClientId   = module.cognito_app.client_id
-    authRequired      = true
+    apiBaseUrl      = "https://${local.api_hostname}"
+    authIssuer      = module.ctx.cognito_issuer
+    authDomain      = module.ctx.cognito_domain
+    cognitoClientId = module.cognito_app.client_id
+    authRequired    = true
   }
 }

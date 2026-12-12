@@ -33,7 +33,7 @@ vi.mock("./api/client", () => ({
 vi.mock("./hooks/useAuth", () => ({
   useAuth: () => ({
     auth: { status: "signedIn", token: "test-token", username: "tester" },
-    authActions: { signIn: vi.fn(), confirmMfa: vi.fn(), signOut: vi.fn() },
+    authActions: { signIn: vi.fn(), signOut: vi.fn() },
   }),
 }));
 

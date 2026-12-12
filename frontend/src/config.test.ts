@@ -9,7 +9,8 @@ describe("runtime configuration", () => {
   it("keeps the LAN deployment unauthenticated", async () => {
     window.__APP_CONFIG__ = {
       apiBaseUrl: "",
-      cognitoUserPoolId: "",
+      authIssuer: "",
+      authDomain: "",
       cognitoClientId: "",
       authRequired: false,
     };
@@ -23,7 +24,8 @@ describe("runtime configuration", () => {
   it("enables authentication explicitly for the public deployment", async () => {
     window.__APP_CONFIG__ = {
       apiBaseUrl: "https://api.airwave.example.com",
-      cognitoUserPoolId: "us-east-1_example",
+      authIssuer: "https://cognito-idp.us-east-1.amazonaws.com/us-east-1_example",
+      authDomain: "auth.example.com",
       cognitoClientId: "client-id",
       authRequired: true,
     };
@@ -31,7 +33,8 @@ describe("runtime configuration", () => {
     const { config } = await import("./config");
 
     expect(config.authRequired).toBe(true);
-    expect(config.cognitoUserPoolId).toBe("us-east-1_example");
+    expect(config.authIssuer).toBe("https://cognito-idp.us-east-1.amazonaws.com/us-east-1_example");
+    expect(config.authDomain).toBe("auth.example.com");
     expect(config.cognitoClientId).toBe("client-id");
   });
 });

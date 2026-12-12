@@ -37,7 +37,9 @@ lease-renewal failures without printing the bearer token.
 
 Terraform deploys the Vite build to an encrypted private S3 bucket behind
 CloudFront at `airwave.ahara.io`. Its generated runtime configuration enables
-Cognito and points API calls to `https://api.airwave.ahara.io`.
+Cognito and points API calls to `https://api.airwave.ahara.io`. The web UI
+signs in through the shared Ahara pool's managed login pages, which handle MFA,
+and sends the resulting ID token to the API.
 
 The API hostname terminates at the shared AWS ALB. All non-OPTIONS `/api/*`
 requests pass through Cognito issuer/JWKS JWT validation before the ALB forwards
