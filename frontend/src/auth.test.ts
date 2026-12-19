@@ -34,7 +34,7 @@ describe("managed login", () => {
   });
 
   it("finishes the sign-in redirect and returns to the saved path", async () => {
-    const user = { state: "/library?q=jazz", id_token: "id-token" };
+    const user = { state: "/library?q=jazz", access_token: "access-token" };
     users.signinRedirectCallback.mockResolvedValue(user);
     window.history.replaceState(null, "", "/?code=abc&state=xyz");
 
@@ -55,7 +55,7 @@ describe("managed login", () => {
   });
 
   it("renews an expired session through its refresh token", async () => {
-    const renewed = { expired: false, id_token: "renewed" };
+    const renewed = { expired: false, access_token: "renewed" };
     users.getUser.mockResolvedValue({ expired: true });
     users.signinSilent.mockResolvedValue(renewed);
 

@@ -16,15 +16,17 @@ Launch the app once and set the Airwave server URL (the LAN address or public
 hostname of your Airwave server). The widget calls the same `/api` endpoints the
 web UI uses, so point it at a reachable Airwave instance.
 
-For a LAN endpoint, leave **Use Cognito authentication** disabled. For the
-public API, enable it and sign in with the same Cognito username, password, and
-authenticator code used by the web UI. The password is never stored. ID and
-refresh tokens are encrypted with an Android Keystore key, and the widget
-refreshes expired ID tokens automatically.
+For a LAN endpoint, leave **Use Ahara sign-in for public access** disabled. For
+the public API, enable it and sign in through the Ahara managed login page in
+your browser (OAuth 2.0 Authorization Code + PKCE with redirect URI
+`io.ahara.airwave:/oauth2redirect`). Passwords and MFA are handled by the
+managed login pages and are never seen by the app. Access and refresh tokens
+are encrypted with an Android Keystore key, and the widget refreshes expired
+access tokens automatically.
 
-The release build is configured for Airwave's Cognito app client. Custom builds
-can override the public pool identifiers with the
-`AIRWAVE_COGNITO_USER_POOL_ID` and `AIRWAVE_COGNITO_CLIENT_ID` Gradle properties
+The release build is configured for the shared `ahara-auth-web` Cognito client.
+Custom builds can override the public auth settings with the
+`AIRWAVE_COGNITO_AUTH_DOMAIN` and `AIRWAVE_COGNITO_CLIENT_ID` Gradle properties
 or environment variables.
 
 ## Build

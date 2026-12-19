@@ -136,7 +136,7 @@ class AirwaveWidgetProvider : AppWidgetProvider() {
                 throw IllegalStateException("Open app to set server URL")
             }
             val token = if (AirwavePrefs.authRequired(context)) {
-                AirwaveAuthManager.idToken(context)
+                AirwaveAuthManager.accessToken(context)
             } else {
                 ""
             }

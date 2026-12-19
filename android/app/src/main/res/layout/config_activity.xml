@@ -45,44 +45,6 @@
             android:text="@string/config_use_auth"
             android:textColor="@color/widget_text" />
 
-        <EditText
-            android:id="@+id/username"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:autofillHints="username"
-            android:hint="@string/config_username_hint"
-            android:inputType="textEmailAddress"
-            android:singleLine="true"
-            android:textColor="@color/widget_text"
-            android:textColorHint="@color/widget_text_secondary" />
-
-        <EditText
-            android:id="@+id/password"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:autofillHints="password"
-            android:hint="@string/config_password_hint"
-            android:inputType="textPassword"
-            android:singleLine="true"
-            android:textColor="@color/widget_text"
-            android:textColorHint="@color/widget_text_secondary" />
-
-        <EditText
-            android:id="@+id/mfa_code"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:hint="@string/config_mfa_hint"
-            android:importantForAutofill="no"
-            android:inputType="numberPassword"
-            android:maxLength="6"
-            android:singleLine="true"
-            android:textColor="@color/widget_text"
-            android:textColorHint="@color/widget_text_secondary"
-            android:visibility="gone" />
-
         <Button
             android:id="@+id/save_button"
             android:layout_width="match_parent"

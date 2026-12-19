@@ -12,35 +12,34 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 data class CognitoSession(
-    val idToken: String,
+    val accessToken: String,
     val refreshToken: String,
     val expiresAtMillis: Long,
     val username: String,
+)
+
+data class PendingOAuthFlow(
+    val state: String,
+    val codeVerifier: String,
 )
 
 object SecureTokenStore {
     private const val KEY_ALIAS = "airwave-cognito-session"
     private const val PREFS = "airwave-control-secure"
     private const val KEY_SESSION = "cognito_session"
+    private const val KEY_PENDING_OAUTH = "pending_oauth"
     private const val ANDROID_KEY_STORE = "AndroidKeyStore"
 
     fun save(context: Context, session: CognitoSession) {
         val plaintext = JSONObject()
-            .put("idToken", session.idToken)
+            .put("accessToken", session.accessToken)
             .put("refreshToken", session.refreshToken)
             .put("expiresAtMillis", session.expiresAtMillis)
             .put("username", session.username)
             .toString()
-            .toByteArray(Charsets.UTF_8)
-        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-        cipher.init(Cipher.ENCRYPT_MODE, encryptionKey())
-        val payload = JSONObject()
-            .put("iv", Base64.encodeToString(cipher.iv, Base64.NO_WRAP))
-            .put("ciphertext", Base64.encodeToString(cipher.doFinal(plaintext), Base64.NO_WRAP))
-            .toString()
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit()
-            .putString(KEY_SESSION, payload)
+            .putString(KEY_SESSION, encrypt(plaintext))
             .apply()
     }
 
@@ -48,16 +47,11 @@ object SecureTokenStore {
         val payload = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString(KEY_SESSION, null) ?: return null
         return runCatching {
-            val envelope = JSONObject(payload)
-            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-            val iv = Base64.decode(envelope.getString("iv"), Base64.NO_WRAP)
-            cipher.init(Cipher.DECRYPT_MODE, encryptionKey(), GCMParameterSpec(128, iv))
-            val plaintext = cipher.doFinal(
-                Base64.decode(envelope.getString("ciphertext"), Base64.NO_WRAP)
-            )
-            val json = JSONObject(String(plaintext, Charsets.UTF_8))
+            val json = JSONObject(decrypt(payload))
+            val accessToken = json.getString("accessToken")
+            require(accessToken.isNotBlank())
             CognitoSession(
-                idToken = json.getString("idToken"),
+                accessToken = accessToken,
                 refreshToken = json.getString("refreshToken"),
                 expiresAtMillis = json.getLong("expiresAtMillis"),
                 username = json.getString("username"),
@@ -73,6 +67,58 @@ object SecureTokenStore {
             .edit()
             .remove(KEY_SESSION)
             .apply()
+    }
+
+    fun savePendingAuth(context: Context, pending: PendingOAuthFlow) {
+        val plaintext = JSONObject()
+            .put("state", pending.state)
+            .put("codeVerifier", pending.codeVerifier)
+            .toString()
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_PENDING_OAUTH, encrypt(plaintext))
+            .apply()
+    }
+
+    fun consumePendingAuth(context: Context): PendingOAuthFlow? {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val payload = prefs.getString(KEY_PENDING_OAUTH, null) ?: return null
+        prefs.edit().remove(KEY_PENDING_OAUTH).apply()
+        return runCatching {
+            val json = JSONObject(decrypt(payload))
+            PendingOAuthFlow(
+                state = json.getString("state"),
+                codeVerifier = json.getString("codeVerifier"),
+            )
+        }.getOrNull()
+    }
+
+    fun clearPendingAuth(context: Context) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .remove(KEY_PENDING_OAUTH)
+            .apply()
+    }
+
+    private fun encrypt(plaintext: String): String {
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.ENCRYPT_MODE, encryptionKey())
+        val encrypted = cipher.doFinal(plaintext.toByteArray(Charsets.UTF_8))
+        return JSONObject()
+            .put("iv", Base64.encodeToString(cipher.iv, Base64.NO_WRAP))
+            .put("ciphertext", Base64.encodeToString(encrypted, Base64.NO_WRAP))
+            .toString()
+    }
+
+    private fun decrypt(payload: String): String {
+        val envelope = JSONObject(payload)
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        val iv = Base64.decode(envelope.getString("iv"), Base64.NO_WRAP)
+        cipher.init(Cipher.DECRYPT_MODE, encryptionKey(), GCMParameterSpec(128, iv))
+        val plaintext = cipher.doFinal(
+            Base64.decode(envelope.getString("ciphertext"), Base64.NO_WRAP)
+        )
+        return String(plaintext, Charsets.UTF_8)
     }
 
     private fun encryptionKey(): SecretKey {

@@ -2,8 +2,8 @@ import { UserManager, WebStorageStateStore, type User } from "oidc-client-ts";
 import { config } from "./config";
 
 // Sign-in runs on the shared Ahara pool's managed login pages, so one sign-in
-// (and its MFA) covers every Ahara app. The API's ALB rule validates the ID
-// token against the pool's issuer and JWKS.
+// (and its MFA) covers every Ahara app. The API's ALB rule validates the access
+// token against the pool's issuer, JWKS, and `ahara_apps` claim.
 
 let manager: UserManager | undefined;
 

@@ -14,18 +14,18 @@ android {
         applicationId = "io.ahara.airwave"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.2.0"
+        versionCode = 5
+        versionName = "0.3.0"
 
-        val cognitoUserPoolId =
-            providers.gradleProperty("AIRWAVE_COGNITO_USER_POOL_ID").orNull
-                ?: System.getenv("AIRWAVE_COGNITO_USER_POOL_ID")
-                ?: "us-east-1_XYYtBMb93"
+        val cognitoAuthDomain =
+            providers.gradleProperty("AIRWAVE_COGNITO_AUTH_DOMAIN").orNull
+                ?: System.getenv("AIRWAVE_COGNITO_AUTH_DOMAIN")
+                ?: "auth.services.ahara.io"
         val cognitoClientId =
             providers.gradleProperty("AIRWAVE_COGNITO_CLIENT_ID").orNull
                 ?: System.getenv("AIRWAVE_COGNITO_CLIENT_ID")
-                ?: "3a50ac015feqftsb52rivacsd2"
-        buildConfigField("String", "COGNITO_USER_POOL_ID", cognitoUserPoolId.asBuildConfigString())
+                ?: "4m2i6475jp25pfopefcads5je0"
+        buildConfigField("String", "COGNITO_AUTH_DOMAIN", cognitoAuthDomain.asBuildConfigString())
         buildConfigField("String", "COGNITO_CLIENT_ID", cognitoClientId.asBuildConfigString())
     }
 

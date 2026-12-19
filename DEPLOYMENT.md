@@ -37,14 +37,16 @@ lease-renewal failures without printing the bearer token.
 
 Terraform deploys the Vite build to an encrypted private S3 bucket behind
 CloudFront at `airwave.ahara.io`. Its generated runtime configuration enables
-Cognito and points API calls to `https://api.airwave.ahara.io`. The web UI
-signs in through the shared Ahara pool's managed login pages, which handle MFA,
-and sends the resulting ID token to the API.
+Cognito using the shared `ahara-auth-web` PKCE client and points API calls to
+`https://api.airwave.ahara.io`. The web UI signs in through the shared Ahara
+pool's managed login pages, which handle MFA, and sends the resulting access
+token to the API.
 
 The API hostname terminates at the shared AWS ALB. All non-OPTIONS `/api/*`
-requests pass through Cognito issuer/JWKS JWT validation before the ALB forwards
-them through the shared reverse proxy to the TrueNAS backend. The Rust server
-does not duplicate that public-edge validation.
+requests pass through Cognito issuer/JWKS JWT validation (requiring
+`client_id`, `token_use = access`, and `ahara_apps` containing `airwave`)
+before the ALB forwards them through the shared reverse proxy to the TrueNAS
+backend. The Rust server does not duplicate that public-edge validation.
 
 ## Android
 
@@ -52,8 +54,9 @@ CI publishes the native widget to the shared F-Droid repository. It supports
 both deployment paths:
 
 - LAN server URL with Cognito disabled.
-- Public API URL with native Cognito password, software-token MFA, encrypted
-  refresh-token storage, and automatic ID-token refresh.
+- Public API URL with browser-based OAuth 2.0 PKCE sign-in against the shared
+  `ahara-auth-web` client (`io.ahara.airwave:/oauth2redirect`), encrypted
+  refresh-token storage, and automatic access-token refresh.
 
 ## CloudFront versus reverse-proxy hosting
 
