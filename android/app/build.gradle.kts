@@ -24,7 +24,7 @@ android {
         val cognitoClientId =
             providers.gradleProperty("AIRWAVE_COGNITO_CLIENT_ID").orNull
                 ?: System.getenv("AIRWAVE_COGNITO_CLIENT_ID")
-                ?: "4m2i6475jp25pfopefcads5je0"
+                ?: "7706gb46cqen41i9ou13u67hag"
         buildConfigField("String", "COGNITO_AUTH_DOMAIN", cognitoAuthDomain.asBuildConfigString())
         buildConfigField("String", "COGNITO_CLIENT_ID", cognitoClientId.asBuildConfigString())
     }
