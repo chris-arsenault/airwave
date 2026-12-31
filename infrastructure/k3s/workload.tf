@@ -25,6 +25,8 @@ resource "kubernetes_namespace_v1" "airwave" {
 }
 
 resource "kubernetes_persistent_volume_claim_v1" "data" {
+  wait_until_bound = false
+
   metadata {
     name      = "airwave-data"
     namespace = kubernetes_namespace_v1.airwave.metadata[0].name
