@@ -158,7 +158,7 @@ resource "kubernetes_deployment_v1" "backend" {
 
           readiness_probe {
             http_get {
-              path = "/health"
+              path = "/api/health"
               port = 7882
             }
             initial_delay_seconds = 5
@@ -168,10 +168,10 @@ resource "kubernetes_deployment_v1" "backend" {
 
           liveness_probe {
             http_get {
-              path = "/health"
+              path = "/api/health"
               port = 7882
             }
-            initial_delay_seconds = 20
+            initial_delay_seconds = 60
             period_seconds        = 30
             timeout_seconds       = 5
           }
